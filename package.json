@@ -1,26 +1,12 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "adaptive-bitrate-streaming",
   "private": true,
+  "workspaces": ["apps/*", "services/*", "packages/*"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "build": "npm run build --workspace @hls/upload --workspace @hls/transcode --workspace @hls/web",
+    "check": "npm run build --workspace @hls/upload --workspace @hls/transcode && npm run lint --workspace @hls/web",
+    "dev:web": "npm run dev --workspace @hls/web",
+    "dev:upload": "npm run dev --workspace @hls/upload",
+    "dev:transcode": "npm run dev --workspace @hls/transcode"
   }
 }

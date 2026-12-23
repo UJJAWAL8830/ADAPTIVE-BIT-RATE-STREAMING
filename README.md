@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Adaptive bitrate streaming workspace
 
-## Getting Started
+This repository uses npm workspaces. Run npm commands from the repository root.
 
-First, run the development server:
+| Path | Workspace | Purpose |
+| --- | --- | --- |
+| `apps/web` | `@hls/web` | Next.js frontend and authentication routes |
+| `services/upload` | `@hls/upload` | Multipart upload API and Kafka producer |
+| `services/transcode` | `@hls/transcode` | Kafka consumer and transcode service scaffold |
+| `services/auth` | `@hls/auth` | Existing package scaffold; no application source yet |
+| `packages/shared` | `@hls/shared` | Pino logger and Express response/error helpers |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Commands
+
+```sh
+npm install
+npm run check
+npm run build
+npm run dev:web
+npm run dev:upload
+npm run dev:transcode
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run each `dev:*` command in a separate terminal. The upload API uses port 3001, the transcode health server uses port 4000, and Next.js uses port 3000. Each app or service keeps its own `.env` file. The root `package-lock.json` is the single workspace lockfile. Set `LOG_LEVEL` to a Pino level such as `debug`, `info`, `warn`, or `error` to control service logging (default: `info`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The shared HTTP helpers return `success: true` on successful responses and `success: false` with a `message` on failures. Existing upload response fields remain at the top level.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Current project state
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `services/auth` has no server source yet; the Google sign-in route lives in `apps/web`.
+- The transcode worker currently fetches the raw S3 object but has no FFmpeg or HLS output implementation.
+- The inactive `Upload` component in the web app calls `/api/upload`, while the upload service currently exposes `/api/initiate`, `/api/presign-part`, and `/api/complete`. That flow still needs to be wired up.
+- The services need valid local `.env` files and external AWS, Kafka, and database resources for integration checks.
