@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: auth_db
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auth_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis/redis-stack:latest
+    ports:
+      - "127.0.0.1:6380:6379"
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  auth-migrate:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+      target: build
+    command: ["npm", "run", "db:migrate", "--workspace", "@hls/auth"]
+    env_file: services/auth/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  auth:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    env_file: services/auth/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/auth_db
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      auth-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  upload:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/upload/Dockerfile
+    env_file: services/upload/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/upload_db
+      KAFKA_CA_CERT: /run/secrets/kafka-ca.pem
+    volumes:
+      - ./services/upload/ca.pem:/run/secrets/kafka-ca.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    env_file: services/gateway/.env
+    environment:
+      AUTH_SERVICE_URL: http://auth:4001
+      UPLOAD_SERVICE_URL: http://upload:3001
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      auth:
+        condition: service_healthy
+      upload:
+        condition: service_healthy
+
+  transcode:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: services/transcode/Dockerfile
+    env_file: services/transcode/.env
+    environment:
+      KAFKA_CA_CERT: /run/secrets/kafka-ca.pem
+    volumes:
+      - ./services/transcode/ca.pem:/run/secrets/kafka-ca.pem:ro
+
+volumes:
+  postgres_data:
+  redis_data:

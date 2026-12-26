@@ -4,6 +4,7 @@ node_modules/
 **/.next/
 **/*.tsbuildinfo
 **/.env*
+!**/.env.example
 **/*.pem
 **/next-env.d.ts
 *.log

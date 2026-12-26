@@ -3,10 +3,22 @@
   "private": true,
   "workspaces": ["apps/*", "services/*", "packages/*"],
   "scripts": {
-    "build": "npm run build --workspace @hls/upload --workspace @hls/transcode --workspace @hls/web",
-    "check": "npm run build --workspace @hls/upload --workspace @hls/transcode && npm run lint --workspace @hls/web",
+    "build": "npm run build --workspace @hls/auth --workspace @hls/gateway --workspace @hls/upload --workspace @hls/transcode --workspace @hls/web",
+    "check": "npm run build --workspace @hls/auth --workspace @hls/gateway --workspace @hls/upload --workspace @hls/transcode && npm run lint --workspace @hls/web",
+    "dev:auth": "npm run dev --workspace @hls/auth",
+    "dev:gateway": "npm run dev --workspace @hls/gateway",
     "dev:web": "npm run dev --workspace @hls/web",
     "dev:upload": "npm run dev --workspace @hls/upload",
-    "dev:transcode": "npm run dev --workspace @hls/transcode"
+    "dev:transcode": "npm run dev --workspace @hls/transcode",
+    "smoke:auth": "node scripts/smoke-auth.mjs",
+    "smoke:identity": "node scripts/smoke-auth-identity.mjs",
+    "db:generate:auth": "npm run db:generate --workspace @hls/auth",
+    "db:generate:upload": "npm run db:generate --workspace @hls/upload",
+    "db:migrate:auth": "npm run db:migrate --workspace @hls/auth",
+    "db:migrate:upload": "npm run db:migrate --workspace @hls/upload",
+    "db:push:auth": "npm run db:push --workspace @hls/auth",
+    "db:push:upload": "npm run db:push --workspace @hls/upload",
+    "db:migrate": "npm run db:migrate:auth && npm run db:migrate:upload",
+    "db:push": "npm run db:push:auth && npm run db:push:upload"
   }
 }

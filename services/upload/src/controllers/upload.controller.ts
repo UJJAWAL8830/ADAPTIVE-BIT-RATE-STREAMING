@@ -49,7 +49,8 @@ export const getPartUploadUrl = async (req: Request, res: Response, next: NextFu
 
 export const completeMultipartUpload = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { videoId, videoKey, uploadId, parts, userId } = req.body;
+    const { videoId, videoKey, uploadId, parts } = req.body;
+    const userId = req.header("x-user-id");
     if (!videoId || !videoKey || !uploadId || !Array.isArray(parts)) {
       return sendFailure(res, 400, "Missing required completion fields");
     }
@@ -59,7 +60,7 @@ export const completeMultipartUpload = async (req: Request, res: Response, next:
       videoKey,
       uploadId,
       parts,
-      userId || "anonymous"
+      userId!
     );
     return sendSuccess(res, {
       message: "Multipart upload completed and queued for transcoding",

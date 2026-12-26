@@ -25,6 +25,7 @@ const env = {
   kafkaPassword: getEnvVar("KAFKA_PASSWORD"),
   kafkaCaCert: getEnvVar("KAFKA_CA_CERT"),
   kafkaTopic: getEnvVar("KAFKA_TOPIC"),
+  internalApiKey: getEnvVar("INTERNAL_API_KEY"),
   dbUrl: getEnvVar("DATABASE_URL")
 };
 
